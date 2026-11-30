@@ -1,8 +1,8 @@
 // The story: one chapter per screen, each with its own camera move on the globe behind it.
-import { fmt, flag, longDate, dateParts } from './data.js?v=21';
-import { setHot, setVisited, setLit, styleLegsState } from './map.js?v=21';
-import { countryColor, TAIL } from './palette.js?v=21';
-import { slerp, clamp, smooth as smoothstep } from './geo.js?v=21';
+import { fmt, flag, longDate, dateParts } from './data.js?v=22';
+import { setHot, setVisited, setLit, styleLegsState } from './map.js?v=22';
+import { countryColor, TAIL } from './palette.js?v=22';
+import { slerp, clamp, smooth as smoothstep } from './geo.js?v=22';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const phone = () => window.innerWidth <= 760;
@@ -256,7 +256,7 @@ export function chapters(A) {
     },
     !A.complete && N && {
       id: 'next',
-      cam: { c: [14, 12], z: 2.2 },
+      cam: camFit(ahead.slice(nowIdx).map(e => e.p), 0.6),
       legs: { all: 0.25 },
       next: ahead,
       nowIdx,
@@ -614,7 +614,7 @@ export class Story {
     this.ov.pins = ch.pins || [];
     this.ov.guides = (ch.guides || []).slice();
     if (ch.next) this.ov.guides.push(...futureGuides(ch.next, ch.nowIdx));
-    if (ch.next) this.ov.pins = ch.next.slice(ch.nowIdx).map((e, k) => ({ p: e.p, label: k === 0 ? `${e.city}, now` : e.city }));
+    if (ch.next) this.ov.pins = ch.next.slice(ch.nowIdx).map((e, k, a) => ({ p: e.p, label: k === 0 ? `${e.city}, now` : a.findIndex(x => x.city === e.city) === k ? e.city : null }));
     this.ov.legs = []; this.ov.vehicle = null; this.ov.here = null;
     document.querySelector('.scrim').classList.toggle('is-heavy', !!ch.heavy);
     document.documentElement.style.setProperty('--text-h', `${Math.round(this.textHeight(ch))}px`);
