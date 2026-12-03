@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/site.css?v=22">
+<link rel="stylesheet" href="css/site.css?v=23">
 </head>
 <body class="is-story is-loading">
 <div id="map" aria-hidden="true"></div>
@@ -71,9 +71,10 @@
   <button class="btn btn-ghost follow" type="button" data-act="follow" hidden>Follow the trip</button>
   <div class="endcard" id="endcard" hidden>
     <p class="end-title">That's the year so far.</p>
-    <p class="end-sub">Next stop is on the last page of the story.</p>
+    <p class="end-sub">What's next and the whole year on one page are at the end of the story.</p>
     <div class="end-acts">
       <button class="btn btn-solid" type="button" data-act="again">Play again</button>
+      <button class="btn btn-ghost" type="button" data-act="summary">Year at a glance</button>
       <button class="btn btn-ghost" type="button" data-act="next">See what's next</button>
     </div>
   </div>
@@ -96,6 +97,6 @@
 <p class="boot-error" id="bootError" hidden></p>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
-<script type="module" src="js/main.js?v=22"></script>
+<script type="module" src="js/main.js?v=23"></script>
 </body>
 </html>

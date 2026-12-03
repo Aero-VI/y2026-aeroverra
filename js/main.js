@@ -1,10 +1,10 @@
-import { loadAll } from './data.js?v=22';
-import { createMap, addLayers, webglAvailable, nullMap } from './map.js?v=22';
-import { Overlay } from './overlay.js?v=22';
-import { Story } from './story.js?v=22';
-import { Player } from './player.js?v=22';
-import { PlayerUI } from './ui.js?v=22';
-import { Sound } from './audio.js?v=22';
+import { loadAll } from './data.js?v=23';
+import { createMap, addLayers, webglAvailable, nullMap } from './map.js?v=23';
+import { Overlay } from './overlay.js?v=23';
+import { Story } from './story.js?v=23';
+import { Player } from './player.js?v=23';
+import { PlayerUI } from './ui.js?v=23';
+import { Sound } from './audio.js?v=23';
 
 const body = document.body;
 const fail = msg => {
@@ -73,6 +73,7 @@ async function boot() {
   }
   ui.on('close', () => closePlayer());
   ui.on('next', () => closePlayer('next'));
+  ui.on('summary', () => closePlayer('summary'));
 
   // Sound is on by default (unless muted before). Browsers allow no audio until the first tap, click or key,
   // so it starts on that; until then the speaker pulses.

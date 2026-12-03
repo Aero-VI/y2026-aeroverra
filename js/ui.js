@@ -1,6 +1,6 @@
 // The player's heads-up display: departure-board date, where he is, running totals, the year ribbon.
-import { fmt, dateParts, flag, MODE } from './data.js?v=22';
-import { countryColor } from './palette.js?v=22';
+import { fmt, dateParts, flag, MODE } from './data.js?v=23';
+import { countryColor } from './palette.js?v=23';
 
 const $ = id => document.getElementById(id);
 
@@ -44,6 +44,7 @@ export class PlayerUI {
       else if (act === 'again') this.emit('again');
       else if (act === 'close') this.emit('close');
       else if (act === 'next') this.emit('next');
+      else if (act === 'summary') this.emit('summary');
       else if (act === 'speed') this.emit('speed', Number(b.dataset.s));
     });
     this.bindTrack();
@@ -99,7 +100,7 @@ export class PlayerUI {
     }
     if (on && this.A.complete) {
       this.root.querySelector('.end-title').textContent = `That was ${this.A.year}.`;
-      this.root.querySelector('.end-sub').textContent = `${this.A.year + 1} picks up on the last page of the story.`;
+      this.root.querySelector('.end-sub').textContent = `${this.A.year + 1} and the whole year on one page are at the end of the story.`;
     }
   }
 

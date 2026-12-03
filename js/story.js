@@ -1,8 +1,8 @@
 // The story: one chapter per screen, each with its own camera move on the globe behind it.
-import { fmt, flag, longDate, dateParts } from './data.js?v=22';
-import { setHot, setVisited, setLit, styleLegsState } from './map.js?v=22';
-import { countryColor, TAIL } from './palette.js?v=22';
-import { slerp, clamp, smooth as smoothstep } from './geo.js?v=22';
+import { fmt, flag, longDate, dateParts } from './data.js?v=23';
+import { setHot, setVisited, setLit, styleLegsState } from './map.js?v=23';
+import { countryColor, TAIL } from './palette.js?v=23';
+import { slerp, clamp, smooth as smoothstep } from './geo.js?v=23';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const phone = () => window.innerWidth <= 760;
@@ -292,6 +292,51 @@ export function chapters(A) {
         <div class="hero-acts"><button class="btn btn-solid" type="button" data-act="play">Play the year</button></div>
         <p class="method">Built from his booking confirmations: every flight, train, bus, cruise and hotel. A day counts for each country he set foot in. Dotted lines are hops with no ticket on file, like a drive or a local train. Distances are great circles. ${A.complete ? `Covers all of ${Y}.` : `Updated ${longDate(A.today)}, ${Y}${A.through > A.today ? `; totals include trips booked through ${longDate(A.through)}` : ''}.`}${(S.siblings || []).length ? ` Other years: ${S.siblings.map(s => `<a href="${s.url}">${s.year}</a>`).join(', ')}.` : ''}<br><br>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="https://openmaptiles.org">OpenMapTiles</a>, served by <a href="https://openfreemap.org">OpenFreeMap</a>. Terrain from Mapzen on AWS Open Data. Borders from Natural Earth.</p>`,
     },
+    {
+      // the whole year on one page: the headline numbers as tiles, the records as a list, every flag
+      id: 'summary',
+      cls: 'summary',
+      cam: { c: [24, -42], z: 1.15 },
+      pad: 'wide',
+      scrim: 'wide',
+      spin: 1,
+      lit: true,
+      legs: { all: 0.55 },
+      html: `
+        <h2 class="sum-title">${Y} <span>at a glance</span></h2>
+        <p class="sum-asof">${A.complete ? `January 1 to December 31, ${Y}.` : (A.through > A.today ? `Counts everything booked through ${longDate(A.through)}.` : `Through ${longDate(A.today)}.`)}</p>
+        <div class="sum-grid">
+          <ul class="viz tiles">${[
+            tile(W.countries, 'countries', firstEver.length ? `${firstEver.length} for the first time` : `${W.countries_nonus} outside the US`),
+            tile(fmt(W.total_miles), 'miles', `${W.equators.toFixed(1)}× around the equator`),
+            tile(W.flights, 'flights', `${W.airlines} airlines, ${W.airports} airports`),
+            tile(W.air_hours, 'hours flying', `${W.air_days} days in the air`),
+            W.cruises > 0 && tile(W.cruise_nights, 'nights at sea', `${W.cruises} ${W.cruises === 1 ? 'cruise' : 'cruises'}, ${W.port_calls} ports`),
+            tile(W.hotels, 'hotels', `${W.hotel_nights} nights`),
+            tile(A.places.length, 'cities slept in'),
+            tile(W.days_abroad, 'days abroad', `${W.pct_abroad}% of the days`),
+            tile(W.home_days, 'nights at home', 'Myrtle Beach'),
+          ].filter(Boolean).join('')}
+          </ul>
+          <div class="sum-side">
+            <ul class="viz bests">${[
+              lf && best('Longest flight', `${esc(lf.frm_city)} to ${esc(lf.to_city)}`, hm(lf.mins)),
+              big.length > 1 && best('Biggest day', `${longDate(W.biggest_day.d)}, ${big.length} flights`, `${fmt(W.biggest_day.miles)} mi`),
+              tc && best('Most time in', `${flag(tc.cc)} ${esc(tc.name)}`, `${tc.days} days`),
+              bw && bw.n > 3 && best('Busiest week', `${range(bw.start, bw.end)} ${bw.ccs.map(flag).join('')}`, `${bw.n} countries`),
+              W.longest_cruise && best('Longest cruise', esc(W.longest_cruise.ship), `${W.longest_cruise.nights} nights`),
+              stay && best('Longest stay', `${esc((S.hotel && S.hotel.label) || stay.name)}, ${esc(stay.city)}`, `${stay.nights} nights`),
+              best('Farthest apart', `${esc(W.north.label)} to ${esc(W.south.label)}`, `${Math.round(W.span_lat)}° of latitude`),
+            ].filter(Boolean).join('')}
+            </ul>
+            <p class="sum-flags" aria-label="Every country of the year">${A.countries.slice().sort((a, b) => b.days - a.days).map(c => `<span title="${esc(c.name)}">${flag(c.cc)}</span>`).join('')}</p>
+            <div class="hero-acts">
+              <button class="btn btn-solid" type="button" data-act="play">Play the year</button>
+              <a class="btn btn-ghost" href="#hero">Back to the start</a>
+            </div>
+          </div>
+        </div>`,
+    },
   ].filter(Boolean);
 
   // optional chapters go where the year's config says (after a named chapter)
@@ -303,6 +348,8 @@ export function chapters(A) {
   return list;
 }
 
+const tile = (n, u, s) => `<li><span class="n">${n}</span><span class="u">${u}</span>${s ? `<span class="s">${s}</span>` : ''}</li>`;
+const best = (k, t, v) => `<li><span class="k">${k}</span><span class="t">${t}</span><span class="v">${v}</span></li>`;
 const latLabel = (lat, d = 1) => `${Math.abs(lat).toFixed(d)}° ${lat >= 0 ? 'N' : 'S'}`;
 const lonLabel = lon => `${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? 'E' : 'W'}`;
 
@@ -354,7 +401,7 @@ export class Story {
     this.map = map; this.ov = overlay; this.A = A; this.onPlay = onPlay; this.sound = sound;
     this.list = chapters(A);
     this.root = document.getElementById('story');
-    this.root.innerHTML = `<div class="pages">${this.list.map(ch => `<section class="ch ${ch.id === 'hero' ? 'hero' : ch.id === 'finale' ? 'finale' : ''}" id="${ch.id}" data-ch="${ch.id}"><div class="ch-body">${ch.html}</div></section>`).join('')}</div>`;
+    this.root.innerHTML = `<div class="pages">${this.list.map(ch => `<section class="ch ${ch.cls || (ch.id === 'hero' ? 'hero' : ch.id === 'finale' ? 'finale' : '')}" id="${ch.id}" data-ch="${ch.id}"><div class="ch-body">${ch.html}</div></section>`).join('')}</div>`;
     this.pages = this.root.firstElementChild;
     this.cur = null;
     this.visitedAll = new Set(A.countries.map(c => c.cc));
@@ -567,6 +614,11 @@ export class Story {
       return { top: 64, bottom: Math.round(Math.min(H * 0.66, Math.max(H * 0.4, textH + 24))), left: 0, right: 0 };
     }
     if (ch.pad === 'hero') return { top: 40, bottom: Math.round(H * 0.12), left: Math.round(W * 0.42), right: 0 };
+    if (ch.pad === 'wide') {
+      const b = document.getElementById(ch.id)?.querySelector('.ch-body');
+      const right = b ? Math.round(b.getBoundingClientRect().right) : W;
+      return { top: 70, bottom: 40, left: W - right >= 440 ? right + 24 : 24, right: 24 };
+    }
     const col = Math.min(560, W * 0.44) + Math.min(56, W * 0.04);
     return { top: 70, bottom: 40, left: Math.round(col + 24), right: 24 };
   }
@@ -617,6 +669,7 @@ export class Story {
     if (ch.next) this.ov.pins = ch.next.slice(ch.nowIdx).map((e, k, a) => ({ p: e.p, label: k === 0 ? `${e.city}, now` : a.findIndex(x => x.city === e.city) === k ? e.city : null }));
     this.ov.legs = []; this.ov.vehicle = null; this.ov.here = null;
     document.querySelector('.scrim').classList.toggle('is-heavy', !!ch.heavy);
+    document.querySelector('.scrim').classList.toggle('is-wide', ch.scrim === 'wide');
     document.documentElement.style.setProperty('--text-h', `${Math.round(this.textHeight(ch))}px`);
     m.triggerRepaint();
   }
