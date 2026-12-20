@@ -1,6 +1,6 @@
 // The player's heads-up display: departure-board date, where he is, running totals, the year ribbon.
-import { fmt, dateParts, flag, MODE } from './data.js?v=26';
-import { countryColor } from './palette.js?v=26';
+import { fmt, dateParts, flag, MODE } from './data.js?v=27';
+import { countryColor } from './palette.js?v=27';
 
 const $ = id => document.getElementById(id);
 

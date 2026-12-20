@@ -1,8 +1,8 @@
 // The story: one chapter per screen, each with its own camera move on the globe behind it.
-import { fmt, flag, longDate, dateParts } from './data.js?v=26';
-import { setHot, setVisited, setLit, styleLegsState } from './map.js?v=26';
-import { countryColor, TAIL } from './palette.js?v=26';
-import { slerp, clamp, smooth as smoothstep } from './geo.js?v=26';
+import { fmt, flag, longDate, dateParts } from './data.js?v=27';
+import { setHot, setVisited, setLit, styleLegsState } from './map.js?v=27';
+import { countryColor, TAIL } from './palette.js?v=27';
+import { slerp, clamp, smooth as smoothstep } from './geo.js?v=27';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const phone = () => window.innerWidth <= 760;
@@ -65,7 +65,7 @@ export function chapters(A) {
           <button class="btn btn-solid" type="button" data-act="play">Play the year</button>
           <button class="btn btn-ghost" type="button" data-act="auto">Watch the story</button>
         </div>
-        <p class="asof">${A.complete ? `January 1 to December 31, ${Y}.` : (A.through > A.today ? `Counts everything booked through ${longDate(A.through)}. Today is ${longDate(A.today)}, day ${W.day_of_year} of ${A.days.length}.` : `Through ${longDate(A.today)}, day ${W.day_of_year} of ${A.days.length}.`)}${(S.siblings || []).map(s => ` <a href="${s.url}">${s.year}</a>`).join('')}</p>`,
+        <p class="asof">${A.complete ? `January 1 to December 31, ${Y}.` : (A.through > A.today ? `Counts everything booked through ${longDate(A.through)}. Today is ${longDate(A.today)}, day ${W.day_of_year} of ${A.days.length}.` : `Through ${longDate(A.today)}, day ${W.day_of_year} of ${A.days.length}.`)}${(S.siblings || []).map(s => ` <a href="${s.url}">See ${s.year}</a>`).join('')}</p>`,
     },
     {
       id: 'countries',
@@ -133,7 +133,7 @@ export function chapters(A) {
       guides: longest.dl != null ? [{ pts: Array.from({ length: 61 }, (_, k) => [-60 + k * 2, 180]), color: '#ffb547', dash: [5, 6], label: 'Date line', labelAt: 0.62 }] : [],
       html: `
         ${stat(hm(lf.mins), 'the longest flight')}
-        <p class="lede">${lf.num ? `${esc(lf.num)} from` : 'From'} ${esc(lf.frm_city)} to ${esc(lf.to_city)}, ${fmt(lf.miles)} miles${lf.overnight ? ' overnight' : ''}. It left at ${lf.dep_local} on ${longDate(lf.date)}${lf.arr_local ? ` and landed at ${lf.arr_local}` : ''}.</p>
+        <p class="lede">${lf.num ? `${esc(lf.num)} from` : 'From'} ${esc(lf.frm_city)} to ${esc(lf.to_city)}, ${fmt(lf.miles)} miles${lf.overnight ? ' overnight' : ''}. It left at ${lf.dep_local} on ${longDate(lf.date)}${lf.arr_local ? ` and landed at ${lf.arr_local}${lf.overnight ? ' the next day' : ''}` : ''}.</p>
         ${lostDay && longest.dl != null ? `<p class="lede"><strong>${month(lostDay.d)} ${dateParts(lostDay.d).d} never happened.</strong> Flying west over the date line skipped it, so it is the one blank square in his calendar.</p>` : ''}`,
     },
     tc && {
@@ -160,7 +160,7 @@ export function chapters(A) {
     },
     bw && bw.n > 3 && {
       id: 'week',
-      cam: { ...camFit(week.flatMap(L => [L.a, L.b]), 0.4), p: 15 },
+      cam: { ...camFit(week.flatMap(L => [L.a, L.b]), 0.4, true), p: 15 },
       legs: { ids: week.map(L => L.i) },
       anim: week.length ? { legs: week, loop: Math.max(6, Math.min(12, week.length * 1.2)) } : null,
       html: `
@@ -310,7 +310,7 @@ export function chapters(A) {
             tile(fmt(W.total_miles), 'miles', `${W.equators.toFixed(1)}× around the equator`),
             tile(W.flights, 'flights', `${W.airlines} airlines, ${W.airports} airports`),
             tile(W.air_hours, 'hours flying', `${W.air_days} days in the air`),
-            W.cruises > 0 && tile(W.cruise_nights, 'nights at sea', `${W.cruises} ${W.cruises === 1 ? 'cruise' : 'cruises'}, ${W.port_calls} ports`),
+            W.cruises > 0 && tile(W.cruise_nights, 'nights on ships', `${W.cruises} ${W.cruises === 1 ? 'cruise' : 'cruises'}, ${W.port_calls} ports`),
             tile(W.hotels, 'hotels', `${W.hotel_nights} nights`),
             tile(A.places.length, 'cities slept in', `in ${new Set(A.places.map(p => p.cc)).size} countries`),
             tile(W.days_abroad, 'days abroad', `${W.pct_abroad}% of the days`),
@@ -353,15 +353,22 @@ const latLabel = (lat, d = 1) => `${Math.abs(lat).toFixed(d)}° ${lat >= 0 ? 'N'
 const lonLabel = lon => `${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? 'E' : 'W'}`;
 
 /** A camera that frames a set of points: their spherical middle, zoomed to their spread (700px view basis). */
-function camFit(points, pad = 0.5) {
+function camFit(points, pad = 0.5, balanced = false) {
   const pts = points.filter(Boolean);
   if (!pts.length) return { c: [20, 0], z: 1.2 };
   const R = Math.PI / 180;
   let x = 0, y = 0, z = 0;
   for (const [la, lo] of pts) { x += Math.cos(la * R) * Math.cos(lo * R); y += Math.cos(la * R) * Math.sin(lo * R); z += Math.sin(la * R); }
-  const c = [Math.atan2(z, Math.hypot(x, y)) / R, Math.atan2(y, x) / R];
+  let c = [Math.atan2(z, Math.hypot(x, y)) / R, Math.atan2(y, x) / R];
+  if (balanced) {
+    // the middle of the extremes rather than the crowd (a week of Baltic ports plus one flight to London)
+    const dl = pts.map(p => ((p[1] - c[1] + 540) % 360) - 180), la = pts.map(p => p[0]);
+    c = [(Math.min(...la) + Math.max(...la)) / 2, ((c[1] + (Math.min(...dl) + Math.max(...dl)) / 2 + 540) % 360) - 180];
+  }
   let span = 0;
   for (const p of pts) span = Math.max(span, arcDeg(c, p));
+  // the map draws high latitudes larger (Mercator scale at the center), so a northern spread needs more room
+  if (balanced) span /= Math.max(0.35, Math.cos(c[0] * R));
   const zoom = Math.log2(180 / Math.max(1.5, span * 2 * (1 + pad))) + 1.3;
   return { c, z: clamp(zoom, 1.05, 7) };
 }
