@@ -1,13 +1,13 @@
 // The story: one chapter per screen, each with its own camera move on the globe behind it.
-import { fmt, flag, longDate, dateParts } from './data.js?v=25';
-import { setHot, setVisited, setLit, styleLegsState } from './map.js?v=25';
-import { countryColor, TAIL } from './palette.js?v=25';
-import { slerp, clamp, smooth as smoothstep } from './geo.js?v=25';
+import { fmt, flag, longDate, dateParts } from './data.js?v=26';
+import { setHot, setVisited, setLit, styleLegsState } from './map.js?v=26';
+import { countryColor, TAIL } from './palette.js?v=26';
+import { slerp, clamp, smooth as smoothstep } from './geo.js?v=26';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const phone = () => window.innerWidth <= 760;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const stat = (n, u) => `<h2 class="stat"><span class="n">${n}</span><span class="u">${u}</span></h2>`;
+const stat = (n, u) => `<h2 class="stat${String(n).includes(',') ? ' has-comma' : ''}"><span class="n">${n}</span><span class="u">${u}</span></h2>`;
 const parallel = lat => Array.from({ length: 181 }, (_, k) => [lat, -180 + k * 2]);
 const hm = mins => `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
 
@@ -19,8 +19,7 @@ export function chapters(A) {
   const longest = lf && (legs.find(L => L.t === 'f' && L.d0 === lf.date && L.al === lf.frm && L.bl === lf.to) || legs.find(L => L.n === lf.num));
   const big = legs.filter(L => L.d0 === W.biggest_day.d && L.t === 'f');
   const bw = W.busiest_week;
-  const weekFrom = A.days[Math.max(0, (A.dayIdx[bw.start] ?? 0) - 1)].d;
-  const week = legs.filter(L => L.d0 >= weekFrom && L.d1 <= bw.end);
+  const week = bw ? legs.filter(L => L.d0 >= bw.start && L.d1 <= bw.end) : [];
   const firstEver = W.new_countries.slice().sort((a, b) => a.on.localeCompare(b.on));
   const today = new Date().toISOString().slice(0, 10);
   const month = iso => dateParts(iso).mon.replace(/^(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/, m => ({ Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' }[m]));
@@ -250,7 +249,7 @@ export function chapters(A) {
       legs: { all: 0.3 },
       html: `
         <h2 class="stat"><span class="u" style="margin:0">Every day of the year</span></h2>
-        <p class="lede">Each square is a day, coloured by where he woke up. Pick one to play the year from there.</p>
+        <p class="lede">Each square is a day, colored by where he woke up. Pick one to play the year from there.</p>
         ${calendar(A)}
         <p class="cal-tip" id="calTip" aria-live="polite"></p>`,
     },
@@ -275,7 +274,7 @@ export function chapters(A) {
       id: 'next',
       cam: { c: lastPos, z: 4.5, p: 20 },
       legs: { all: 0.35 },
-      pins: [{ p: lastPos, label: A.days[A.todayIdx].city }],
+      pins: [{ p: lastPos }],
       html: `
         <h2 class="stat"><span class="u" style="margin:0">And then came ${Y + 1}</span></h2>
         <p class="lede">${Y} ended in ${esc(A.days[A.todayIdx].city)}. The next year picks up from there.</p>
@@ -313,7 +312,7 @@ export function chapters(A) {
             tile(W.air_hours, 'hours flying', `${W.air_days} days in the air`),
             W.cruises > 0 && tile(W.cruise_nights, 'nights at sea', `${W.cruises} ${W.cruises === 1 ? 'cruise' : 'cruises'}, ${W.port_calls} ports`),
             tile(W.hotels, 'hotels', `${W.hotel_nights} nights`),
-            tile(A.places.length, 'cities slept in'),
+            tile(A.places.length, 'cities slept in', `in ${new Set(A.places.map(p => p.cc)).size} countries`),
             tile(W.days_abroad, 'days abroad', `${W.pct_abroad}% of the days`),
             tile(W.home_days, 'nights at home', 'Myrtle Beach'),
           ].filter(Boolean).join('')}
@@ -323,7 +322,7 @@ export function chapters(A) {
               lf && best('Longest flight', `${esc(lf.frm_city)} to ${esc(lf.to_city)}`, hm(lf.mins)),
               big.length > 1 && best('Biggest day', `${longDate(W.biggest_day.d)}, ${big.length} flights`, `${fmt(W.biggest_day.miles)} mi`),
               tc && best('Most time in', `${flag(tc.cc)} ${esc(tc.name)}`, `${tc.days} days`),
-              bw && bw.n > 3 && best('Busiest week', `${range(bw.start, bw.end)} ${bw.ccs.map(flag).join('')}`, `${bw.n} countries`),
+              bw && bw.n > 3 && best('Busiest week', `${range(bw.start, bw.end)} ${bw.ccs.map(flag).join('\u2009')}`, `${bw.n} countries`),
               W.longest_cruise && best('Longest cruise', esc(W.longest_cruise.ship), `${W.longest_cruise.nights} nights`),
               stay && best('Longest stay', `${esc((S.hotel && S.hotel.label) || stay.name)}, ${esc(stay.city)}`, `${stay.nights} nights`),
               best('Farthest apart', `${esc(W.north.label)} to ${esc(W.south.label)}`, `${Math.round(W.span_lat)}° of latitude`),
@@ -381,18 +380,20 @@ function range(a, b) {
 
 function calendar(A) {
   const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const keys = A.countriesAll.slice().sort((a, b) => b.days - a.days).slice(0, 7).map(c => c.cc);
+  const keyColor = cc => (keys.includes(cc) ? countryColor(cc) : TAIL);
+  const lost = A.days.some(d => !d.future && (!d.ccs || !d.ccs.length));
   const rows = M.map((m, k) => {
     const days = A.days.filter(d => Number(d.d.slice(5, 7)) === k + 1);
     return `<div class="cal-row"><span>${m}</span><div class="cal-days">${days.map(d => {
       const cls = d.future ? 'future' : (!d.ccs || !d.ccs.length) ? 'blank' : '';
       const cc = d.ccs && d.ccs.length ? (d.ccs.find(c => c !== 'US' && c !== 'SEA') || d.ccs[0]) : null;
-      const style = cc && !d.future ? ` style="--c:${countryColor(cc)}"` : '';
+      const style = cc && !d.future ? ` style="--c:${keyColor(cc)}"` : '';
       return `<button type="button" class="${cls}" data-day="${d.i}"${style} aria-label="${d.d}"${d.future ? ' tabindex="-1"' : ''}></button>`;
     }).join('')}</div></div>`;
   });
-  const keys = A.countriesAll.slice().sort((a, b) => b.days - a.days).slice(0, 7).map(c => c.cc);
   return `<div class="viz cal">${rows.join('')}</div>
-    <ul class="cal-key">${keys.map(c => `<li><i style="background:${countryColor(c)}"></i>${c === 'SEA' ? 'At sea' : esc(A.names[c])}</li>`).join('')}<li><i style="background:${TAIL}"></i>Everywhere else</li></ul>`;
+    <ul class="cal-key">${keys.map(c => `<li><i style="background:${countryColor(c)}"></i>${c === 'SEA' ? 'At sea' : esc(A.names[c])}</li>`).join('')}<li><i style="background:${TAIL}"></i>Everywhere else</li>${lost ? '<li><i class="hollow"></i>Lost to the date line</li>' : ''}</ul>`;
 }
 
 // ---------------------------------------------------------------- controller

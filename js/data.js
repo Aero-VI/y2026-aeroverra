@@ -1,5 +1,5 @@
-import { makeArc, sampleArc, km } from './geo.js?v=25';
-import { setPalette } from './palette.js?v=25';
+import { makeArc, sampleArc, km } from './geo.js?v=26';
+import { setPalette } from './palette.js?v=26';
 
 const V = '25';
 const get = p => fetch(`${p}?v=${V}`).then(r => {
