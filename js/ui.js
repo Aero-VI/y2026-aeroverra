@@ -1,6 +1,6 @@
 // The player's heads-up display: departure-board date, where he is, running totals, the year ribbon.
-import { fmt, dateParts, flag, MODE } from './data.js?v=27';
-import { countryColor } from './palette.js?v=27';
+import { fmt, dateParts, flag, MODE } from './data.js?v=28';
+import { countryColor } from './palette.js?v=28';
 
 const $ = id => document.getElementById(id);
 
@@ -99,9 +99,9 @@ export class PlayerUI {
       this.root.querySelector('.end-title').textContent = "That's everything booked so far.";
     }
     if (on && this.A.complete) {
-      this.root.querySelector('.end-title').textContent = `That was ${this.A.year}.`;
-      this.root.querySelector('.end-sub').textContent = `${this.A.year + 1} and the whole year on one page are at the end of the story.`;
-      this.root.querySelector('[data-act="next"]').textContent = `On to ${this.A.year + 1}`;
+      this.root.querySelector('.end-title').textContent = `That was your ${this.A.year}.`;
+      this.root.querySelector('.end-sub').textContent = 'The whole year on one page is at the end of the story.';
+      this.root.querySelector('[data-act="next"]').hidden = true;
     }
   }
 
@@ -160,7 +160,7 @@ export class PlayerUI {
 
   toast(cc, name, n, ever) {
     const t = $('toast');
-    t.innerHTML = `<span class="t1">${flag(cc)} ${esc(name)}</span><span class="t2">Country ${n} this year${ever ? ', and his first time ever' : ''}</span>`;
+    t.innerHTML = `<span class="t1">${flag(cc)} ${esc(name)}</span><span class="t2">Country ${n} this year${ever ? ', and your first time ever' : ''}</span>`;
     t.classList.add('on');
     clearTimeout(this.tt);
     this.tt = setTimeout(() => t.classList.remove('on'), 2300);

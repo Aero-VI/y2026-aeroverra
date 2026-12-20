@@ -207,6 +207,9 @@ a { color: inherit; }
 .legs .v { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .ships li .code { min-width: 0; font-size: 20px; }
+.legs.events li { padding: 8px 0; }
+.legs.events li .code { min-width: 2.6em; font-size: 18px; color: var(--amber); }
+.legs.events li .v { font-size: 18px; line-height: 1; }
 
 .stops { display: flex; flex-wrap: wrap; gap: 8px; max-width: 520px; }
 .stops li { padding: 6px 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; color: var(--ink-2); }
@@ -236,6 +239,148 @@ a { color: inherit; }
 .cal-key i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 .cal-key i.hollow { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 181, 71, 0.6); }
 
+/* Jan 15, the day lost to the date line: it flares when the slide lands, then keeps a soft twinkle */
+.cal-days button:hover:not(.future),
+.cal-days button:focus-visible { position: relative; z-index: 4; }
+.cal-days button.blank { position: relative; z-index: 2; background: var(--space); }
+.cal-days button.blank::before,
+.cal-days button.blank::after {
+  content: ''; position: absolute; inset: -2px; border-radius: 5px;
+  pointer-events: none; opacity: 0;
+}
+.cal-days button.blank::before {
+  border: 1.5px solid var(--amber);
+  box-shadow: 0 0 12px rgba(255, 181, 71, 0.75), inset 0 0 6px rgba(85, 214, 194, 0.4);
+}
+/* star dust: seven pinpoints that drift out from the square */
+.cal-days button.blank::after {
+  inset: auto; left: 50%; top: 50%;
+  width: 2.4px; height: 2.4px; margin: -1.2px 0 0 -1.2px;
+  border: 0; border-radius: 50%; background: transparent;
+  box-shadow:
+    14px -13px 0 0 var(--ink), 14px -13px 5px 0.5px rgba(255, 181, 71, 0.9),
+    -16px -10px 0 -0.2px #ffe4a8, -16px -10px 4px 0 rgba(255, 181, 71, 0.85),
+    20px 3px 0 -0.3px var(--amber), 20px 3px 4px 0 rgba(255, 181, 71, 0.8),
+    -13px 15px 0 -0.1px var(--ink), -13px 15px 5px 0 rgba(255, 181, 71, 0.85),
+    8px 18px 0 -0.3px var(--sea), 8px 18px 4px 0 rgba(85, 214, 194, 0.8),
+    -4px -19px 0 -0.4px var(--sea), -4px -19px 4px 0 rgba(85, 214, 194, 0.8),
+    22px -6px 0 -0.5px var(--ink);
+}
+/* a glassy bevel inside the empty square, and a specular wipe across it */
+.cal-sheen {
+  position: absolute; inset: 1px; border-radius: 1px; overflow: hidden; pointer-events: none;
+  background: linear-gradient(135deg, rgba(239, 233, 220, 0.2) 0%, rgba(255, 181, 71, 0.06) 36%, transparent 60%, rgba(85, 214, 194, 0.16) 100%);
+}
+.cal-sheen::after {
+  content: ''; position: absolute; inset: -45%;
+  background: linear-gradient(120deg, transparent 26%, rgba(85, 214, 194, 0.5) 42%, #fff 50%, rgba(255, 181, 71, 0.88) 58%, transparent 74%);
+  transform: translateX(-135%); opacity: 0;
+}
+.cal-stars {
+  box-sizing: content-box;
+  position: absolute; left: -110%; top: -110%; width: 320%; height: 320%;
+  padding: 60%; margin: -60%;
+  pointer-events: none; overflow: visible;
+  filter: drop-shadow(0 0 2px rgba(239, 233, 220, 0.95)) drop-shadow(0 0 6px rgba(255, 181, 71, 0.95));
+}
+.cal-stars path { transform-box: fill-box; transform-origin: center; opacity: 0; transform: scale(0); }
+.cal-stars .s1 { fill: var(--ink); }
+.cal-stars .s2 { fill: #ffe4a8; }
+
+#calendar.is-lit .cal-days button.blank {
+  animation: cal-arrive 1.8s cubic-bezier(0.22, 1, 0.36, 1), cal-breathe 3.8s ease-in-out 1.8s infinite;
+}
+#calendar.is-lit .cal-days button.blank::before { animation: cal-ring 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+#calendar.is-lit .cal-days button.blank::after {
+  animation: cal-dust 1.95s cubic-bezier(0.16, 1, 0.3, 1) 0.1s, cal-dust 2.1s cubic-bezier(0.16, 1, 0.3, 1) 4.18s;
+}
+#calendar.is-lit .cal-sheen::after { animation: cal-sweep 4.2s cubic-bezier(0.35, 0, 0.25, 1) 0.08s infinite; }
+#calendar.is-lit .cal-stars .s1 { animation: cal-s1-in 1.68s ease-out 0.12s, cal-s1-idle 3.8s ease-in-out 1.8s infinite; }
+#calendar.is-lit .cal-stars .s2 { animation: cal-s2-in 1.46s ease-out 0.34s, cal-s2-idle 3.8s ease-in-out 1.8s infinite; }
+/* the rest of the year dims for a beat, so the eye lands on the missing day */
+#calendar.is-lit .cal-days button:not(.blank):not(.future) { animation: cal-dim 2.4s ease-in-out; }
+
+.cal-key i.hollow { transition: box-shadow 0.5s ease; }
+#calendar.is-lit .cal-key i.hollow { box-shadow: inset 0 0 0 1.25px var(--amber), 0 0 6px rgba(255, 181, 71, 0.35); }
+#calendar .cal-tip { transition: opacity 0.55s ease 0.18s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.18s; }
+#calendar:not(.is-lit) .cal-tip.is-auto { opacity: 0; transform: translateY(5px); transition: none; }
+.cal-tip.is-lost { color: var(--ink); }
+.cal-tip.is-lost b { color: var(--amber); text-shadow: 0 0 14px rgba(255, 181, 71, 0.35); }
+
+.is-player #calendar.is-lit .cal-days button,
+.is-player #calendar.is-lit .cal-days button.blank::before,
+.is-player #calendar.is-lit .cal-days button.blank::after,
+.is-player #calendar.is-lit .cal-sheen::after,
+.is-player #calendar.is-lit .cal-stars path { animation: none; }
+
+@keyframes cal-arrive {
+  0% { box-shadow: inset 0 0 0 1px rgba(255, 181, 71, 0.6), 0 0 0 1.5px var(--space), 0 0 0 0 rgba(255, 181, 71, 0), 0 0 0 0 rgba(85, 214, 194, 0); }
+  24% { box-shadow: inset 0 0 0 1.8px var(--ink), 0 0 0 1.5px var(--space), 0 0 18px 4px rgba(255, 181, 71, 0.92), 0 0 30px 8px rgba(85, 214, 194, 0.35); }
+  100% { box-shadow: inset 0 0 0 1.6px #ffc96b, 0 0 0 1.5px var(--space), 0 0 11px 2px rgba(255, 181, 71, 0.5), 0 0 20px 3px rgba(85, 214, 194, 0.14); }
+}
+@keyframes cal-breathe {
+  0%, 48%, 100% { box-shadow: inset 0 0 0 1.6px #ffc96b, 0 0 0 1.5px var(--space), 0 0 11px 2px rgba(255, 181, 71, 0.5), 0 0 20px 3px rgba(85, 214, 194, 0.14); }
+  20% { box-shadow: inset 0 0 0 1.65px #ffe2a8, 0 0 0 1.5px var(--space), 0 0 14px 2.5px rgba(255, 181, 71, 0.62), 0 0 22px 4px rgba(85, 214, 194, 0.18); }
+  66% { box-shadow: inset 0 0 0 1.75px var(--ink), 0 0 0 1.5px var(--space), 0 0 16px 3.5px rgba(255, 181, 71, 0.85), 0 0 28px 6px rgba(85, 214, 194, 0.28); }
+}
+@keyframes cal-ring {
+  0% { opacity: 0; transform: scale(0.8); }
+  16% { opacity: 0.95; }
+  100% { opacity: 0; transform: scale(3.1); }
+}
+@keyframes cal-sweep {
+  0% { opacity: 0; transform: translateX(-135%); }
+  6%, 22% { opacity: 1; }
+  28%, 100% { opacity: 0; transform: translateX(135%); }
+}
+@keyframes cal-dust {
+  0% { opacity: 0; transform: scale(0.42) rotate(-14deg); }
+  20% { opacity: 1; }
+  55% { opacity: 0.85; }
+  100% { opacity: 0; transform: scale(1.38) rotate(12deg); }
+}
+@keyframes cal-s1-in {
+  0% { opacity: 0; transform: scale(0) rotate(-24deg); }
+  22% { opacity: 1; transform: scale(calc(1.32 * var(--glint, 1))) rotate(0deg); }
+  44% { opacity: 0.86; transform: scale(calc(0.82 * var(--glint, 1))) rotate(7deg); }
+  66% { opacity: 1; transform: scale(calc(1.18 * var(--glint, 1))) rotate(-4deg); }
+  100% { opacity: 0.65; transform: scale(calc(0.58 * var(--glint, 1))) rotate(0deg); }
+}
+@keyframes cal-s1-idle {
+  0%, 36%, 84%, 100% { opacity: 0.65; transform: scale(calc(0.58 * var(--glint, 1))) rotate(0deg); }
+  20% { opacity: 0.96; transform: scale(calc(0.86 * var(--glint, 1))) rotate(6deg); }
+  64% { opacity: 1; transform: scale(calc(1.14 * var(--glint, 1))) rotate(-8deg); }
+}
+@keyframes cal-s2-in {
+  0% { opacity: 0; transform: scale(0) rotate(24deg); }
+  26% { opacity: 1; transform: scale(calc(1.2 * var(--glint, 1))) rotate(0deg); }
+  50% { opacity: 0.76; transform: scale(calc(0.68 * var(--glint, 1))) rotate(-8deg); }
+  72% { opacity: 0.96; transform: scale(calc(1.05 * var(--glint, 1))) rotate(5deg); }
+  100% { opacity: 0.2; transform: scale(calc(0.34 * var(--glint, 1))) rotate(0deg); }
+}
+@keyframes cal-s2-idle {
+  0%, 54%, 92%, 100% { opacity: 0.2; transform: scale(calc(0.34 * var(--glint, 1))) rotate(0deg); }
+  74% { opacity: 0.96; transform: scale(calc(1 * var(--glint, 1))) rotate(8deg); }
+}
+@keyframes cal-dim {
+  0%, 100% { opacity: 1; }
+  16%, 62% { opacity: 0.4; }
+}
+@media (max-width: 760px) {
+  .cal-days button.blank { --glint: 1.3; }
+  .cal-tip { min-height: 3.1em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #calendar.is-lit .cal-days button,
+  #calendar.is-lit .cal-days button.blank::before,
+  #calendar.is-lit .cal-days button.blank::after,
+  #calendar.is-lit .cal-sheen::after,
+  #calendar.is-lit .cal-stars path { animation: none; }
+  #calendar .cal-tip, .cal-key i.hollow { transition: none; }
+  #calendar.is-lit .cal-days button.blank { box-shadow: inset 0 0 0 1.5px var(--amber), 0 0 0 1.5px var(--space), 0 0 10px 1.5px rgba(255, 181, 71, 0.45); }
+  #calendar.is-lit .cal-stars .s1 { opacity: 0.85; transform: scale(0.5); }
+}
+
 .ahead { display: grid; gap: 0; max-width: 520px; border-top: 1px solid var(--line); }
 .ahead li { display: grid; grid-template-columns: 6.2em 1fr; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); }
 .ahead .when { font-size: 14px; color: var(--ink-3); font-variant-numeric: tabular-nums; padding-top: 3px; }
@@ -251,6 +396,7 @@ a { color: inherit; }
 .finale .hero-title { font-size: clamp(64px, 9vw, 150px); }
 .method { margin: 48px 0 0; max-width: 56ch; font-size: 14px; color: var(--ink-3); }
 .method a { color: var(--ink-2); }
+.summary .method { margin: 20px 0 0; max-width: 62ch; font-size: 12.5px; line-height: 1.5; }
 
 /* the year at a glance: the last page. Wide on desktop (numbers left, records right), one column on phones */
 .summary .ch-body { width: min(1120px, 100%); }
@@ -455,6 +601,13 @@ a { color: inherit; }
 }
 
 /* ------------------------------------------------------------------ phones */
+@media (max-width: 760px) {
+  .legs.events li { padding: 4px 0; font-size: 14px; }
+  .legs.events li .code { font-size: 15px; }
+  .legs.events li .v { font-size: 15px; }
+  /* the summary is the card people screenshot: the fine print stays behind the map's (i) button */
+  .summary .method { display: none; }
+}
 @media (max-width: 760px) {
   :root { --col: 100%; }
   body { font-size: 17px; }

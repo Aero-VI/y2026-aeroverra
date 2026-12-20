@@ -1,8 +1,8 @@
 // The story: one chapter per screen, each with its own camera move on the globe behind it.
-import { fmt, flag, longDate, dateParts } from './data.js?v=27';
-import { setHot, setVisited, setLit, styleLegsState } from './map.js?v=27';
-import { countryColor, TAIL } from './palette.js?v=27';
-import { slerp, clamp, smooth as smoothstep } from './geo.js?v=27';
+import { fmt, flag, longDate, dateParts } from './data.js?v=28';
+import { setHot, setVisited, setLit, styleLegsState } from './map.js?v=28';
+import { countryColor, TAIL } from './palette.js?v=28';
+import { slerp, clamp, smooth as smoothstep } from './geo.js?v=28';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const phone = () => window.innerWidth <= 760;
@@ -21,6 +21,8 @@ export function chapters(A) {
   const bw = W.busiest_week;
   const week = bw ? legs.filter(L => L.d0 >= bw.start && L.d1 <= bw.end) : [];
   const firstEver = W.new_countries.slice().sort((a, b) => a.on.localeCompare(b.on));
+  const continents = new Set(A.countries.map(c => CONTINENT[c.cc]).filter(Boolean)).size;
+  const lostDays = A.days.filter(d => !d.future && d.ccs && !d.ccs.length).length;
   const today = new Date().toISOString().slice(0, 10);
   const month = iso => dateParts(iso).mon.replace(/^(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/, m => ({ Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' }[m]));
   const placeOf = name => A.places.find(p => p.name === name);
@@ -30,7 +32,7 @@ export function chapters(A) {
   const top = ranked.filter(c => c.days >= 5);
   const tail = ranked.filter(c => c.days < 5);
 
-  // the country (outside home) he spent longest in, and the places he slept there
+  // the country (outside home) with the most days, and the places slept in there
   const tc = W.top_nonus[0];
   const tcPlaces = A.places.filter(p => p.cc === tc.cc).sort((a, b) => b.days - a.days);
   const tcRun = W.longest_runs.find(r => r.cc === tc.cc);
@@ -44,10 +46,9 @@ export function chapters(A) {
   if (!ahead.length) ahead = every.slice(-1);
   const nowIdx = Math.max(0, ahead.findIndex(e => e.from <= today && (e.to || e.from) >= today));
 
-  const minutes = Math.max(2, Math.round((legs.length * 2.1 + 70) / 60));
-  const lastPos = A.days[A.todayIdx].p;
   const north = placeOf(W.north.label), south = placeOf(W.south.label);
   const stay = W.longest_stay, stayPlace = placeOf(stay.city);
+  const cityBars = W.stay_city_nights || W.hotel_cities;
   const hotelPin = S.hotel || (stayPlace && { p: stayPlace.p, label: null, z: 11.5, p0: 30 });
 
   const list = [
@@ -60,7 +61,7 @@ export function chapters(A) {
       html: `
         <p class="hero-name">Nicholas Halka</p>
         <h1 class="hero-title">Where <span class="yr">${Y}</span> went</h1>
-        <p class="lede">Every flight, ship and train of his year, drawn on the globe in the order it happened: <strong>${W.countries} countries</strong> and <strong>${fmt(W.total_miles)} miles</strong>${A.complete ? '' : (A.through > A.today ? ', counting the trips already booked' : ' so far')}.</p>
+        <p class="lede">Every flight, ship and train of your year, drawn on the globe in the order it happened: <strong>${W.countries} countries</strong> and <strong>${fmt(W.total_miles)} miles</strong>${A.complete ? '' : (A.through > A.today ? ', counting the trips already booked' : ' so far')}.</p>
         <div class="hero-acts">
           <button class="btn btn-solid" type="button" data-act="play">Play the year</button>
           <button class="btn btn-ghost" type="button" data-act="auto">Watch the story</button>
@@ -75,9 +76,9 @@ export function chapters(A) {
       legs: { all: 0.3 },
       html: `
         ${stat(W.countries, 'countries')}
-        <p class="lede">${W.countries_nonus} outside the US${firstEver.length ? `, and <strong>${firstEver.length} of them for the first time</strong>, from ${esc(firstEver[0].name)} in ${month(firstEver[0].on)} to ${esc(firstEver[firstEver.length - 1].name)} in ${month(firstEver[firstEver.length - 1].on)}` : ''}. Territories count on their own.</p>
+        <p class="lede">${W.countries_nonus} outside the US${firstEver.length ? `, and <strong>${firstEver.length} you had never been to</strong>, from ${esc(firstEver[0].name)} in ${month(firstEver[0].on)} to ${esc(firstEver[firstEver.length - 1].name)} in ${month(firstEver[firstEver.length - 1].on)}` : ''}. Territories count on their own.</p>
         <ul class="viz flags">${A.countries.slice().sort((a, b) => b.days - a.days).map(c => `
-          <li class="${firstEver.some(f => f.cc === c.cc) ? 'new' : ''}" title="${esc(c.name)}"><span class="f" aria-hidden="true">${flag(c.cc)}</span><b>${c.cc}</b><span class="d">${c.days} ${c.days === 1 ? 'day' : 'days'}</span></li>`).join('')}
+          <li class="${firstEver.some(f => f.cc === c.cc) ? 'new' : ''}" title="${esc(c.name)}"><span class="f" aria-hidden="true">${flag(c.cc)}</span><b>${c.cc}</b><span class="d">${c.cc === 'US' ? 'home' : `${c.days} ${c.days === 1 ? 'day' : 'days'}`}</span></li>`).join('')}
         </ul>
         ${firstEver.length ? '<p class="key"><i></i>First time ever</p>' : ''}`,
     },
@@ -88,7 +89,7 @@ export function chapters(A) {
       legs: { all: 0.85 },
       html: `
         ${stat(fmt(W.total_miles), 'miles')}
-        <p class="lede">That is ${W.equators.toFixed(1)} laps of the equator, or ${Math.round(W.moon_pct)}% of the way to the Moon.</p>
+        <p class="lede">That's ${W.equators.toFixed(1)} times around the equator, or ${Math.round(W.moon_pct)}% of the way to the Moon.</p>
         <div class="split" aria-hidden="true">
           <span style="flex:${W.air_miles};background:var(--amber)"></span>
           <span style="flex:${W.sea_miles};background:var(--sea)"></span>
@@ -107,11 +108,11 @@ export function chapters(A) {
       legs: { focus: ['f'] },
       html: `
         ${stat(W.flights, 'flights')}
-        <p class="lede"><strong>${W.air_hours} hours</strong> in the air on ${W.airlines} airlines, through ${W.airports} airports. A flight every ${Math.round(W.flight_every)} days${W.redeyes ? `, and ${W.redeyes} overnighter${W.redeyes === 1 ? '' : 's'}` : ''}.</p>
+        <p class="lede">You spent <strong>${W.air_hours} hours</strong> in the air on ${W.airlines} airlines, through ${W.airports} airports: a flight every ${Math.round(W.flight_every)} days${W.redeyes ? `, and ${W.redeyes} overnighter${W.redeyes === 1 ? '' : 's'}` : ''}.</p>
         <ul class="viz bars">${W.top_airports.slice(0, 6).map(([code, n]) => `
           <li><span class="nm">${code}</span><span class="bar" style="width:${(n / W.top_airports[0][1]) * 100}%"></span><span class="v">${n}</span></li>`).join('')}
         </ul>
-        <p class="key">Times through each airport</p>`,
+        <p class="key">Your top airports, by times through</p>`,
     },
     big.length > 1 && {
       id: 'bigday',
@@ -132,9 +133,9 @@ export function chapters(A) {
       anim: { legs: [longest], loop: 6.5 },
       guides: longest.dl != null ? [{ pts: Array.from({ length: 61 }, (_, k) => [-60 + k * 2, 180]), color: '#ffb547', dash: [5, 6], label: 'Date line', labelAt: 0.62 }] : [],
       html: `
-        ${stat(hm(lf.mins), 'the longest flight')}
+        ${stat(hm(lf.mins), 'your longest flight')}
         <p class="lede">${lf.num ? `${esc(lf.num)} from` : 'From'} ${esc(lf.frm_city)} to ${esc(lf.to_city)}, ${fmt(lf.miles)} miles${lf.overnight ? ' overnight' : ''}. It left at ${lf.dep_local} on ${longDate(lf.date)}${lf.arr_local ? ` and landed at ${lf.arr_local}${lf.overnight ? ' the next day' : ''}` : ''}.</p>
-        ${lostDay && longest.dl != null ? `<p class="lede"><strong>${month(lostDay.d)} ${dateParts(lostDay.d).d} never happened.</strong> Flying west over the date line skipped it, so it is the one blank square in his calendar.</p>` : ''}`,
+        ${lostDay && longest.dl != null ? `<p class="lede"><strong>${month(lostDay.d)} ${dateParts(lostDay.d).d} never happened.</strong> Flying west over the date line skipped it, so it is the one blank square in your calendar.</p>` : ''}`,
     },
     tc && {
       id: 'top-country',
@@ -168,45 +169,32 @@ export function chapters(A) {
         <p class="lede">${longDate(bw.start)} to ${longDate(bw.end)}${note('week') ? `: ${note('week')}` : '.'}</p>
         <ul class="viz stops">${bw.ccs.map(cc => `<li>${flag(cc)} <b>${esc(A.names[cc] || cc)}</b></li>`).join('')}</ul>`,
     },
-    ...(S.extras || []).map(x => ({
-      id: x.id,
-      cam: x.cam || camFit(x.pins.map(p => p.p)),
-      legs: { all: 0.2 },
-      pins: x.pins,
-      html: `${stat(esc(x.stat), esc(x.unit))}<p class="lede">${x.lede}</p>`,
-    })),
+    ...(S.extras || []).map(x => {
+      const pins = x.pins || (x.items || []).filter(it => it.p).map(it => ({ p: it.p }));
+      return {
+        id: x.id,
+        cam: x.cam || camFit(pins.map(p => p.p)),
+        legs: { all: 0.2 },
+        pins,
+        html: `${x.stat ? stat(esc(x.stat), esc(x.unit)) : `<h2 class="stat"><span class="u" style="margin:0">${esc(x.title)}</span></h2>`}
+          ${x.lede ? `<p class="lede">${x.lede}</p>` : ''}
+          ${x.items ? `<ul class="viz legs events">${x.items.map(it => `
+            <li><span class="code">${esc(it.when)}</span><span>${esc(it.label)}</span><span class="v">${it.cc ? flag(it.cc) : ''}</span></li>`).join('')}
+          </ul>` : ''}`,
+      };
+    }),
     {
       id: 'hotels',
       cam: hotelPin ? { c: hotelPin.p, z: hotelPin.z || 15.2, p: hotelPin.p0 ?? 58, b: hotelPin.b ?? -24 } : { c: [30, 0], z: 1.2 },
       legs: { all: 0 },
       pins: hotelPin ? [{ p: hotelPin.p, label: hotelPin.label }] : [],
       html: `
-        ${stat(W.hotels, 'hotels')}
-        <p class="lede">${W.hotel_nights} hotel nights. The longest stay was ${note('hotels') || `<strong>${stay.nights} nights at ${esc(stay.name.replace(/ \(Extended\)$/, ''))}</strong> in ${esc(stay.city)}`}.</p>
-        <ul class="viz bars">${W.hotel_cities.slice(0, 5).map(([c, n]) => `
-          <li><span class="nm">${esc(c)}</span><span class="bar" style="width:${(n / W.hotel_cities[0][1]) * 100}%;--c:var(--ink-3)"></span><span class="v">${n}</span></li>`).join('')}
+        ${stat(W.places_to_stay ?? W.hotels, W.places_to_stay ? 'places to stay' : 'hotels')}
+        <p class="lede">${W.hotel_nights} nights in hotels, rentals and with friends and family. Your longest stay was ${note('hotels') || `<strong>${stay.nights} nights at ${esc(stay.name.replace(/ \(Extended\)$/, ''))}</strong> in ${esc(stay.city)}`}.</p>
+        <ul class="viz bars">${cityBars.slice(0, 5).map(([c, n]) => `
+          <li><span class="nm">${esc(c)}</span><span class="bar" style="width:${(n / cityBars[0][1]) * 100}%;--c:var(--ink-3)"></span><span class="v">${n}</span></li>`).join('')}
         </ul>
-        <p class="key">Hotels per city</p>`,
-    },
-    {
-      id: 'home',
-      cam: { c: [33.85, -79.1], z: 7.6, p: 20 },
-      legs: { all: 0.35 },
-      hot: 'US',
-      pins: [{ p: [33.6891, -78.8867] }],
-      html: `
-        ${stat(W.home_days, 'nights in his own bed')}
-        <p class="lede">Home is Myrtle Beach. Of the ${W.through_doy || W.day_of_year} days${A.complete ? ' of the year' : (A.through > A.today ? ` through ${longDate(A.through)}, booked trips included` : ' so far')}, he spent ${W.days_us} in the US, ${W.days_abroad} abroad and ${W.days_sea} at sea${(() => { const lost = lostDay ? 1 : 0, gap = (W.through_doy || W.day_of_year) - W.days_us - W.days_abroad - W.days_sea - lost; return (gap > 0 && !A.complete ? `, with ${gap} still to plan` : '') + (lost ? `, and ${lost} lost to the date line` : ''); })()}.</p>
-        <div class="split" aria-hidden="true">
-          <span style="flex:${W.days_us};background:${countryColor('US')}"></span>
-          <span style="flex:${W.days_abroad};background:var(--amber)"></span>
-          <span style="flex:${W.days_sea};background:var(--sea)"></span>
-        </div>
-        <ul class="split-legend">
-          <li><i style="background:${countryColor('US')}"></i><b>${W.days_us}</b> in the US</li>
-          <li><i style="background:var(--amber)"></i><b>${W.days_abroad}</b> abroad</li>
-          <li><i style="background:var(--sea)"></i><b>${W.days_sea}</b> at sea</li>
-        </ul>`,
+        <p class="key">${W.stay_city_nights ? 'Nights per city' : 'Hotels per city'}</p>`,
     },
     {
       id: 'extremes',
@@ -228,20 +216,6 @@ export function chapters(A) {
         </ul>`,
     },
     {
-      id: 'days',
-      cam: { c: [30, 20], z: 1.1 },
-      spin: 1,
-      heavy: true,
-      legs: { all: 0.3 },
-      html: `
-        <h2 class="stat"><span class="u" style="margin:0">Where the days went</span></h2>
-        <ul class="viz bars" style="margin-top:22px">${top.map(c => `
-          <li><span class="nm">${c.cc === 'SEA' ? 'At sea' : `${flag(c.cc)} ${esc(c.name)}`}</span><span class="bar" style="width:${(c.days / ranked[0].days) * 100}%;--c:${countryColor(c.cc)}"></span><span class="v">${c.days}</span></li>`).join('')}
-          ${tail.length ? `<li><span class="nm">${tail.length} more</span><span class="bar" style="width:${(tail.reduce((s, c) => s + c.days, 0) / ranked[0].days) * 100}%;--c:${TAIL}"></span><span class="v">${tail.reduce((s, c) => s + c.days, 0)}</span></li>` : ''}
-        </ul>
-        <p class="key">Days per country. A travel day counts for both ends, so the total runs past ${W.through_doy || W.day_of_year}.</p>`,
-    },
-    {
       id: 'calendar',
       cam: { c: [30, 20], z: 1.1 },
       spin: 1,
@@ -249,7 +223,7 @@ export function chapters(A) {
       legs: { all: 0.3 },
       html: `
         <h2 class="stat"><span class="u" style="margin:0">Every day of the year</span></h2>
-        <p class="lede">Each square is a day, colored by where he woke up. Pick one to play the year from there.</p>
+        <p class="lede">Each square is a day, colored by where you woke up. Pick one to play the year from there.</p>
         ${calendar(A)}
         <p class="cal-tip" id="calTip" aria-live="polite"></p>`,
     },
@@ -268,28 +242,7 @@ export function chapters(A) {
             <p class="what">${flag(e.cc)} ${esc(e.country)}. ${esc(e.line)}</p></div>
           </li>`).join('')}
         </ul>
-        <p class="meet">Nearby? He wants to hear from you. Say hi on Instagram at <a href="https://www.instagram.com/nnickkh/">@nnickkh</a>.</p>`,
-    },
-    A.complete && {
-      id: 'next',
-      cam: { c: lastPos, z: 4.5, p: 20 },
-      legs: { all: 0.35 },
-      pins: [{ p: lastPos }],
-      html: `
-        <h2 class="stat"><span class="u" style="margin:0">And then came ${Y + 1}</span></h2>
-        <p class="lede">${Y} ended in ${esc(A.days[A.todayIdx].city)}. The next year picks up from there.</p>
-        ${(S.siblings || []).filter(s => s.year === Y + 1).map(s => `<div class="hero-acts"><a class="btn btn-solid" href="${s.url}">See ${s.year}</a></div>`).join('')}`,
-    },
-    {
-      id: 'finale',
-      cam: { c: [24, -42], z: 1.2 },
-      spin: 1,
-      legs: { all: 0.7 },
-      html: `
-        <h2 class="hero-title">Watch it happen</h2>
-        <p class="lede">All ${legs.length} legs in order, with the camera riding along. About ${minutes} minutes at normal speed, and you can scrub to any day.</p>
-        <div class="hero-acts"><button class="btn btn-solid" type="button" data-act="play">Play the year</button></div>
-        <p class="method">Built from his booking confirmations: every flight, train, bus, cruise and hotel. A day counts for each country he set foot in. Dotted lines are hops with no ticket on file, like a drive or a local train. Distances are great circles. ${A.complete ? `Covers all of ${Y}.` : `Updated ${longDate(A.today)}, ${Y}${A.through > A.today ? `; totals include trips booked through ${longDate(A.through)}` : ''}.`}${(S.siblings || []).length ? ` Other years: ${S.siblings.map(s => `<a href="${s.url}">${s.year}</a>`).join(', ')}.` : ''}<br><br>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="https://openmaptiles.org">OpenMapTiles</a>, served by <a href="https://openfreemap.org">OpenFreeMap</a>. Terrain from Mapzen on AWS Open Data. Borders from Natural Earth.</p>`,
+        <p class="meet">Nearby? Say hi on Instagram at <a href="https://www.instagram.com/nnickkh/">@nnickkh</a>.</p>`,
     },
     {
       // the whole year on one page: the headline numbers as tiles, the records as a list, every flag
@@ -303,18 +256,18 @@ export function chapters(A) {
       legs: { all: 0.55 },
       html: `
         <h2 class="sum-title">${Y} <span>at a glance</span></h2>
-        <p class="sum-asof">${A.complete ? `January 1 to December 31, ${Y}.` : (A.through > A.today ? `Counts everything booked through ${longDate(A.through)}.` : `Through ${longDate(A.today)}.`)}</p>
+        <p class="sum-asof">${A.complete ? `January 1 to December 31, ${Y} · <a href="https://www.instagram.com/nnickkh/">@nnickkh</a>` : (A.through > A.today ? `Counts everything booked through ${longDate(A.through)}.` : `Through ${longDate(A.today)}.`)}</p>
         <div class="sum-grid">
           <ul class="viz tiles">${[
-            tile(W.countries, 'countries', firstEver.length ? `${firstEver.length} for the first time` : `${W.countries_nonus} outside the US`),
+            tile(W.countries, 'countries', continents > 1 ? `on ${continents} continents` : `${W.countries_nonus} outside the US`),
             tile(fmt(W.total_miles), 'miles', `${W.equators.toFixed(1)}× around the equator`),
             tile(W.flights, 'flights', `${W.airlines} airlines, ${W.airports} airports`),
             tile(W.air_hours, 'hours flying', `${W.air_days} days in the air`),
             W.cruises > 0 && tile(W.cruise_nights, 'nights on ships', `${W.cruises} ${W.cruises === 1 ? 'cruise' : 'cruises'}, ${W.port_calls} ports`),
-            tile(W.hotels, 'hotels', `${W.hotel_nights} nights`),
+            tile(W.places_to_stay ?? W.hotels, W.places_to_stay ? 'places to stay' : 'hotels', `${W.hotel_nights} nights`),
             tile(A.places.length, 'cities slept in', `in ${new Set(A.places.map(p => p.cc)).size} countries`),
-            tile(W.days_abroad, 'days abroad', `${W.pct_abroad}% of the days`),
-            tile(W.home_days, 'nights at home', 'Myrtle Beach'),
+            firstEver.length && tile(firstEver.length, 'new countries', 'first time ever'),
+            W.dateline_crossings > 0 && tile(W.dateline_crossings, 'date line crossings', lostDays ? `${lostDays} ${lostDays === 1 ? 'day' : 'days'} lost to it` : 'and no day lost'),
           ].filter(Boolean).join('')}
           </ul>
           <div class="sum-side">
@@ -333,6 +286,7 @@ export function chapters(A) {
               <button class="btn btn-solid" type="button" data-act="play">Play the year</button>
               <a class="btn btn-ghost" href="#hero">Back to the start</a>
             </div>
+            <p class="method">Built from booking confirmations: every flight, train, bus, cruise and hotel. A day counts for each country set foot in; dotted lines are hops with no ticket on file, like a drive or a local train; distances are great circles. Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="https://openmaptiles.org">OpenMapTiles</a>, <a href="https://openfreemap.org">OpenFreeMap</a>. Terrain from Mapzen on AWS Open Data. Borders from Natural Earth.</p>
           </div>
         </div>`,
     },
@@ -385,9 +339,15 @@ function range(a, b) {
   return pa.m === pb.m ? `${pa.mon} ${pa.d} to ${pb.d}` : `${pa.mon} ${pa.d} to ${pb.mon} ${pb.d}`;
 }
 
+// continents of the countries this site has needed so far; a code missing here is simply not counted
+const CONTINENT = Object.fromEntries(Object.entries({
+  NA: 'US CA MX BS', AS: 'JP SG ID', OC: 'AU NZ', AF: 'ZA ZW ZM BW MA',
+  EU: 'ES GB MT HU CH DK AT SE DE NO FI EE LV PL BE RS NL GI FR IT PT IE IS',
+}).flatMap(([k, v]) => v.split(' ').map(cc => [cc, k])));
+
 function calendar(A) {
   const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const keys = A.countriesAll.slice().sort((a, b) => b.days - a.days).slice(0, 7).map(c => c.cc);
+  const keys = A.countriesAll.filter(c => c.cc !== 'US').sort((a, b) => b.days - a.days).slice(0, 6).map(c => c.cc);
   const keyColor = cc => (keys.includes(cc) ? countryColor(cc) : TAIL);
   const lost = A.days.some(d => !d.future && (!d.ccs || !d.ccs.length));
   const rows = M.map((m, k) => {
@@ -396,7 +356,10 @@ function calendar(A) {
       const cls = d.future ? 'future' : (!d.ccs || !d.ccs.length) ? 'blank' : '';
       const cc = d.ccs && d.ccs.length ? (d.ccs.find(c => c !== 'US' && c !== 'SEA') || d.ccs[0]) : null;
       const style = cc && !d.future ? ` style="--c:${keyColor(cc)}"` : '';
-      return `<button type="button" class="${cls}" data-day="${d.i}"${style} aria-label="${d.d}"${d.future ? ' tabindex="-1"' : ''}></button>`;
+      const fx = cls === 'blank'
+        ? '<span class="cal-sheen" aria-hidden="true"></span><svg class="cal-stars" viewBox="0 0 40 40" aria-hidden="true"><path class="s1" d="M26.5 2C27.1 10.3 29.7 12.9 38 13.5C29.7 14.1 27.1 16.7 26.5 25C25.9 16.7 23.3 14.1 15 13.5C23.3 12.9 25.9 10.3 26.5 2Z"/><path class="s2" d="M13.5 19C13.95 24.4 15.6 26.05 21 26.5C15.6 26.95 13.95 28.6 13.5 34C13.05 28.6 11.4 26.95 6 26.5C11.4 26.05 13.05 24.4 13.5 19Z"/></svg>'
+        : '';
+      return `<button type="button" class="${cls}" data-day="${d.i}"${style} aria-label="${d.d}"${d.future ? ' tabindex="-1"' : ''}>${fx}</button>`;
     }).join('')}</div></div>`;
   });
   return `<div class="viz cal">${rows.join('')}</div>
@@ -426,7 +389,6 @@ export class Story {
   /** Seconds a chapter stays up in autoplay: long enough to read it and to see its camera move land. */
   dwell(ch) {
     if (ch.id === 'hero') return 5.5;
-    if (ch.id === 'finale') return 4.5;
     const words = ch.html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
     return Math.max(ch.anim ? ch.anim.loop + 1 : 0, clamp(4.5 + words * 0.11, 6.5, 11));
   }
@@ -680,6 +642,27 @@ export class Story {
     document.querySelector('.scrim').classList.toggle('is-wide', ch.scrim === 'wide');
     document.documentElement.style.setProperty('--text-h', `${Math.round(this.textHeight(ch))}px`);
     m.triggerRepaint();
+    this.lightCalendar(ch, instant);
+  }
+
+  /** The day lost to the date line flares once the calendar slide has landed, every time it does. */
+  lightCalendar(ch, instant) {
+    clearTimeout(this.calTimer);
+    const cal = document.getElementById('calendar');
+    if (!cal) return;
+    const still = reduced() || instant;
+    if (ch.id === 'calendar') {
+      this.resetCalTip?.();
+      cal.classList.remove('is-lit');
+      void cal.offsetWidth;
+      const wait = still ? 0 : this.pages.style.transition === 'none' ? 320 : 980;
+      if (!wait) cal.classList.add('is-lit');
+      else this.calTimer = setTimeout(() => cal.classList.add('is-lit'), wait);
+    } else if (cal.classList.contains('is-lit')) {
+      const out = still || this.pages.style.transition === 'none' ? 0 : 950;
+      if (!out) cal.classList.remove('is-lit');
+      else this.calTimer = setTimeout(() => cal.classList.remove('is-lit'), out);
+    }
   }
 
   /** The one orchestrated moment: the year's routes draw themselves in order on page load. */
@@ -743,16 +726,27 @@ export class Story {
   bindCalendar() {
     const tip = () => document.getElementById('calTip');
     const A = this.A;
-    const say = i => {
-      const d = A.days[i];
-      if (!d || d.future) return;
-      if (!d.ccs || !d.ccs.length) { tip().innerHTML = `<b>${longDate(d.d)}</b> never happened: lost to the date line on the way to Australia.`; return; }
+    const lost = A.days.find(d => !d.future && (!d.ccs || !d.ccs.length));
+    const say = (i, auto = false) => {
+      const d = A.days[i], el = tip();
+      if (!d || d.future || !el) return;
+      const isLost = !d.ccs || !d.ccs.length;
+      el.classList.toggle('is-lost', isLost);
+      el.classList.toggle('is-auto', auto);
+      if (isLost) { el.innerHTML = `<b>${longDate(d.d)}</b> never happened: lost to the date line on the way to Australia.`; return; }
       const where = d.city === 'At sea' ? 'at sea' : `${esc(d.city)}, ${esc(A.names[d.cc] || '')}`;
       const extra = d.ccs.length > 1 ? ` (${d.ccs.filter(c => c !== 'SEA').map(c => flag(c)).join(' ')} in one day)` : '';
-      tip().innerHTML = `<b>${longDate(d.d)}</b> ${where}${extra}`;
+      el.innerHTML = `<b>${longDate(d.d)}</b> ${where}${extra}`;
     };
+    this.resetCalTip = () => { if (lost) say(lost.i, true); };
+    this.resetCalTip();
     this.root.addEventListener('pointerover', e => { const b = e.target.closest('[data-day]'); if (b) say(Number(b.dataset.day)); });
     this.root.addEventListener('focusin', e => { const b = e.target.closest('[data-day]'); if (b) say(Number(b.dataset.day)); });
+    const cal = this.root.querySelector('.cal');
+    if (cal && lost) {
+      cal.addEventListener('pointerleave', () => say(lost.i));
+      cal.addEventListener('focusout', e => { if (!cal.contains(e.relatedTarget)) say(lost.i); });
+    }
     this.root.addEventListener('click', e => {
       const b = e.target.closest('[data-day]');
       if (b && !b.classList.contains('future')) this.onPlay(Number(b.dataset.day));

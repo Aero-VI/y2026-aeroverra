@@ -3,7 +3,7 @@
   "complete": true,
   "siblings": [{ "year": 2025, "url": "https://2025.aeroverra.com/" }],
   "notes": {
-    "bigday": "Jan 14 started at home in Myrtle Beach and ended over the Pacific: three flights, one day.",
+    "bigday": "On Jan 14 you started at home in Myrtle Beach and ended over the Pacific: three flights, one day.",
     "top-country": "<strong>62 of them in a row</strong>, from Mar 3 into May: Hokkaido, Tokyo, a Grand Prix at Suzuka, then Osaka, Himeji, Akita and Kyoto by Shinkansen.",
     "ships": "the Great Barrier Reef, Darwin to Bali, the Baltic, Alaska's Inside Passage, and the Atlantic twice.",
     "week": "the Baltic on the Sapphire Princess, then a flight to London.",
@@ -13,10 +13,21 @@
   "hotel": { "p": [35.7027, 139.7716], "label": "APA Hotel Akihabara", "z": 15.2, "p0": 58, "b": -24 },
   "extras": [
     {
-      "id": "f1", "after": "week", "stat": "2", "unit": "Grand Prix weekends",
-      "lede": "Formula 1 at Suzuka in March, then the Hungaroring outside Budapest in July.",
-      "cam": { "c": [44, 78], "z": 1.45 },
-      "pins": [{ "p": [34.8431, 136.5407], "label": "Suzuka" }, { "p": [47.5789, 19.2486], "label": "Hungaroring" }]
+      "id": "events", "after": "week", "title": "Events and adventures",
+      "lede": "You saw two Grand Prix, did three theme parks, paddled Sydney Harbour at sunrise and swam at the edge of Victoria Falls.",
+      "items": [
+        { "when": "Jan", "label": "Sunrise kayak on Sydney Harbour", "cc": "AU", "p": [-33.872, 151.228] },
+        { "when": "Feb", "label": "Australia Zoo and its meerkats", "cc": "AU", "p": [-26.836, 152.963] },
+        { "when": "Feb", "label": "Universal Studios Singapore", "cc": "SG", "p": [1.254, 103.824] },
+        { "when": "Mar", "label": "Skiing in Niseko", "cc": "JP", "p": [42.862, 140.703] },
+        { "when": "Mar", "label": "Formula 1 at Suzuka", "cc": "JP", "p": [34.8431, 136.5407] },
+        { "when": "Apr", "label": "Universal Studios Japan", "cc": "JP", "p": [34.6654, 135.4323] },
+        { "when": "Apr", "label": "Tokyo DisneySea", "cc": "JP", "p": [35.6267, 139.8851] },
+        { "when": "Jul", "label": "Formula 1 at the Hungaroring", "cc": "HU", "p": [47.5789, 19.2486] },
+        { "when": "Oct", "label": "RuneFest in Birmingham", "cc": "GB", "p": [52.4539, -1.7187] },
+        { "when": "Nov", "label": "Devil's Pool at Victoria Falls", "cc": "ZM", "p": [-17.9244, 25.8542] },
+        { "when": "Nov", "label": "Safari in Chobe", "cc": "BW", "p": [-17.82, 25.14] }
+      ]
     }
   ]
 }

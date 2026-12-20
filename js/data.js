@@ -1,7 +1,7 @@
-import { makeArc, sampleArc, km } from './geo.js?v=27';
-import { setPalette } from './palette.js?v=27';
+import { makeArc, sampleArc, km } from './geo.js?v=28';
+import { setPalette } from './palette.js?v=28';
 
-const V = '25';
+const V = '28';
 const get = p => fetch(`${p}?v=${V}`).then(r => {
   if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`);
   return r.json();
