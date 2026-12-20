@@ -1,6 +1,6 @@
 // The player's heads-up display: departure-board date, where he is, running totals, the year ribbon.
-import { fmt, dateParts, flag, MODE } from './data.js?v=28';
-import { countryColor } from './palette.js?v=28';
+import { fmt, dateParts, flag, MODE } from './data.js?v=29';
+import { countryColor } from './palette.js?v=29';
 
 const $ = id => document.getElementById(id);
 
@@ -129,7 +129,8 @@ export class PlayerUI {
     if (day.city === 'At sea') {
       $('pLeg').textContent = 'At sea';
     } else if (cc) {
-      const n = this.cum[cc]?.[day.i] || 0;
+      // no day count for the US: time at home stays off the site (owner, 2026-12-20)
+      const n = cc === 'US' ? 0 : (this.cum[cc]?.[day.i] || 0);
       $('pLeg').innerHTML = (n && !day.booked ? `${flag(cc)} ${esc(country)}, day ${n} there this year` : `${flag(cc)} ${esc(country)}`);
     } else $('pLeg').textContent = '';
   }
