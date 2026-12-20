@@ -2,8 +2,8 @@
 // along the sphere (pull back to see where he is going, push in on arrival), the vehicle rides the exact
 // centre of that path, and on the ground the camera settles and slowly closes in to the scale of the
 // next hop, so Japan's short train rides get room without any country-specific rules.
-import { flyCurve, slerp, arcRad, km, zoomToFit, clamp, ease, lonLat } from './geo.js?v=23';
-import { setHot, setVisited, styleLegsState } from './map.js?v=23';
+import { flyCurve, slerp, arcRad, km, zoomToFit, clamp, ease, lonLat } from './geo.js?v=25';
+import { setHot, setVisited, styleLegsState } from './map.js?v=25';
 
 const SPEEDS = [0.5, 1, 2, 4];
 const PITCH_MAX = 42;
@@ -172,6 +172,8 @@ export class Player {
     }
     if (this.bi >= this.beats.length && this.playing) {
       this.pause();
+      // legs are rounded one by one; a finished year ends on the same total as the story
+      if (this.A.complete && this.A.wrapped.total_miles) this.ui.tally(this.visited.size, this.A.wrapped.total_miles, this.flights);
       this.ui.end(true);
     }
     if (this.blend > 0) this.blend -= realDt;

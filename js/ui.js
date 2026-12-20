@@ -1,6 +1,6 @@
 // The player's heads-up display: departure-board date, where he is, running totals, the year ribbon.
-import { fmt, dateParts, flag, MODE } from './data.js?v=23';
-import { countryColor } from './palette.js?v=23';
+import { fmt, dateParts, flag, MODE } from './data.js?v=25';
+import { countryColor } from './palette.js?v=25';
 
 const $ = id => document.getElementById(id);
 
@@ -101,6 +101,7 @@ export class PlayerUI {
     if (on && this.A.complete) {
       this.root.querySelector('.end-title').textContent = `That was ${this.A.year}.`;
       this.root.querySelector('.end-sub').textContent = `${this.A.year + 1} and the whole year on one page are at the end of the story.`;
+      this.root.querySelector('[data-act="next"]').textContent = `On to ${this.A.year + 1}`;
     }
   }
 
@@ -135,7 +136,7 @@ export class PlayerUI {
 
   leg(L) {
     if (!L) return;
-    const what = L.t === 'g' ? 'Route not recorded' : `${L.t === 'f' ? 'Flight' : MODE[L.t][0].toUpperCase() + MODE[L.t].slice(1)} ${L.t === 'f' ? L.n : ''}`.trim();
+    const what = L.t === 'g' ? 'Route not recorded' : `${L.t === 'f' ? 'Flight' : MODE[L.t][0].toUpperCase() + MODE[L.t].slice(1)} ${L.t === 'f' && L.n !== 'Flight' ? L.n : ''}`.trim();
     const ship = L.t === 'c' ? L.n : '';
     $('pPlace').innerHTML = `${esc(short(L.ac))}<span class="to">to</span>${esc(short(L.bc))}`;
     $('pLeg').innerHTML = `<span class="mode">${esc(ship || what)}</span>&ensp;${fmt(L.mi)} mi${L.booked ? '&ensp;<span class="booked">booked</span>' : ''}`;

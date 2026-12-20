@@ -1,10 +1,10 @@
-import { loadAll } from './data.js?v=23';
-import { createMap, addLayers, webglAvailable, nullMap } from './map.js?v=23';
-import { Overlay } from './overlay.js?v=23';
-import { Story } from './story.js?v=23';
-import { Player } from './player.js?v=23';
-import { PlayerUI } from './ui.js?v=23';
-import { Sound } from './audio.js?v=23';
+import { loadAll } from './data.js?v=25';
+import { createMap, addLayers, webglAvailable, nullMap } from './map.js?v=25';
+import { Overlay } from './overlay.js?v=25';
+import { Story } from './story.js?v=25';
+import { Player } from './player.js?v=25';
+import { PlayerUI } from './ui.js?v=25';
+import { Sound } from './audio.js?v=25';
 
 const body = document.body;
 const fail = msg => {

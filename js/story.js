@@ -1,8 +1,8 @@
 // The story: one chapter per screen, each with its own camera move on the globe behind it.
-import { fmt, flag, longDate, dateParts } from './data.js?v=23';
-import { setHot, setVisited, setLit, styleLegsState } from './map.js?v=23';
-import { countryColor, TAIL } from './palette.js?v=23';
-import { slerp, clamp, smooth as smoothstep } from './geo.js?v=23';
+import { fmt, flag, longDate, dateParts } from './data.js?v=25';
+import { setHot, setVisited, setLit, styleLegsState } from './map.js?v=25';
+import { countryColor, TAIL } from './palette.js?v=25';
+import { slerp, clamp, smooth as smoothstep } from './geo.js?v=25';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const phone = () => window.innerWidth <= 760;
@@ -197,7 +197,7 @@ export function chapters(A) {
       pins: [{ p: [33.6891, -78.8867] }],
       html: `
         ${stat(W.home_days, 'nights in his own bed')}
-        <p class="lede">Home is Myrtle Beach. Of the ${W.through_doy || W.day_of_year} days${A.complete ? ' of the year' : (A.through > A.today ? ` through ${longDate(A.through)}, booked trips included` : ' so far')}, he spent ${W.days_us} in the US, ${W.days_abroad} abroad and ${W.days_sea} at sea${(() => { const gap = (W.through_doy || W.day_of_year) - W.days_us - W.days_abroad - W.days_sea; return gap > 0 ? `, with ${gap} still to plan` : ''; })()}.</p>
+        <p class="lede">Home is Myrtle Beach. Of the ${W.through_doy || W.day_of_year} days${A.complete ? ' of the year' : (A.through > A.today ? ` through ${longDate(A.through)}, booked trips included` : ' so far')}, he spent ${W.days_us} in the US, ${W.days_abroad} abroad and ${W.days_sea} at sea${(() => { const lost = lostDay ? 1 : 0, gap = (W.through_doy || W.day_of_year) - W.days_us - W.days_abroad - W.days_sea - lost; return (gap > 0 && !A.complete ? `, with ${gap} still to plan` : '') + (lost ? `, and ${lost} lost to the date line` : ''); })()}.</p>
         <div class="split" aria-hidden="true">
           <span style="flex:${W.days_us};background:${countryColor('US')}"></span>
           <span style="flex:${W.days_abroad};background:var(--amber)"></span>
