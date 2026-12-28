@@ -2,7 +2,7 @@
   "note": "Hand-maintained. Where he is now and what is next, for the last chapter of 2026.aeroverra.com. Keep it to things that are booked or actually planned and mark which is which. Dates are local. p = [lat, lon] of the place.",
   "now": {
     "city": "Miami", "cc": "US", "country": "United States", "since": "2026-12-28", "to": "2026-12-29", "p": [25.7617, -80.1918],
-    "line": "Delta DL 3182 and DL 2774 from Myrtle Beach through Atlanta Dec 28, one night at the Ramada in Miami Springs by the airport."
+    "line": "Delta DL 3182 and DL 770 from Myrtle Beach through Atlanta to Fort Lauderdale Dec 28, then by car; one night at the Ramada in Miami Springs by the airport."
   },
   "next": [
     { "city": "Myrtle Beach", "cc": "US", "country": "United States", "from": "2026-12-29", "to": "2026-12-30", "status": "booked", "p": [33.6891, -78.8867], "line": "Back on Delta DL 1323 and DL 3074 through Atlanta, landing late on Dec 29." },
