@@ -1,14 +1,11 @@
 {
   "note": "Hand-maintained. Where he is now and what is next, for the last chapter of 2026.aeroverra.com. Keep it to things that are booked or actually planned and mark which is which. Dates are local. p = [lat, lon] of the place.",
   "now": {
-    "city": "Myrtle Beach", "cc": "US", "country": "United States", "since": "2026-11-25", "to": "2026-12-02", "p": [33.6891, -78.8867],
-    "line": "Home for Thanksgiving: South African Airways SA 41 Victoria Falls to Johannesburg Nov 24, then Delta DL 201 overnight to Atlanta and DL 3047 into Myrtle Beach the morning of Nov 25."
+    "city": "Miami", "cc": "US", "country": "United States", "since": "2026-12-28", "to": "2026-12-29", "p": [25.7617, -80.1918],
+    "line": "Delta DL 3182 and DL 2774 from Myrtle Beach through Atlanta Dec 28, one night at the Ramada in Miami Springs by the airport."
   },
   "next": [
-    { "city": "Wildwood", "cc": "US", "country": "United States", "from": "2026-12-02", "to": "2026-12-04", "status": "booked", "p": [28.8653, -82.0401], "line": "Breeze MX 1566 Myrtle Beach to Orlando Dec 2, Hertz up to the Comfort Inn at The Villages for two nights, car back to MCO Dec 4." },
-    { "city": "Austin", "cc": "US", "country": "United States", "from": "2026-12-04", "to": "2026-12-06", "status": "booked", "p": [30.2672, -97.7431], "line": "Delta DL 2259 Orlando to Austin Dec 4, two nights at The Westin Austin at The Domain with a rental car, then home to Myrtle Beach through Atlanta on Dec 6." },
-    { "city": "Myrtle Beach", "cc": "US", "country": "United States", "from": "2026-12-06", "to": "2026-12-10", "status": "booked", "p": [33.6891, -78.8867], "line": "Home between trips: Delta DL 1397 Austin to Atlanta and DL 3074 into Myrtle Beach the night of Dec 6." },
-    { "city": "Waretown", "cc": "US", "country": "United States", "from": "2026-12-10", "to": "2026-12-13", "status": "booked", "p": [39.7912, -74.1951], "line": "Breeze MX 1327 Myrtle Beach to Atlantic City Dec 10, then three nights at the Blue Creek Inn on the Jersey Shore with a rental car, visiting family. Breeze MX 1326 home Dec 13." },
-    { "city": "Myrtle Beach", "cc": "US", "country": "United States", "from": "2026-12-13", "status": "booked", "p": [33.6891, -78.8867], "line": "Home again on Breeze MX 1326 the evening of Dec 13." }
+    { "city": "Myrtle Beach", "cc": "US", "country": "United States", "from": "2026-12-29", "to": "2026-12-30", "status": "booked", "p": [33.6891, -78.8867], "line": "Back on Delta DL 1323 and DL 3074 through Atlanta, landing late on Dec 29." },
+    { "city": "Carbondale", "cc": "US", "country": "United States", "from": "2026-12-31", "to": "2027-01-05", "status": "planned", "p": [37.7273, -89.2168], "line": "Road trip to southern Illinois: leaving by car Dec 30, one night on the way, arriving on New Year's Eve. The year ends here." }
   ]
 }

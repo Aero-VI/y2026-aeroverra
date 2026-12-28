@@ -489,6 +489,7 @@ a { color: inherit; }
   text-align: center;
 }
 .endcard[hidden] { display: none; }
+.endcard .btn[hidden] { display: none; }
 .end-title { margin: 0; font: 900 44px/1 var(--display); }
 .end-sub { margin: 10px 0 20px; color: var(--ink-2); }
 .end-acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
